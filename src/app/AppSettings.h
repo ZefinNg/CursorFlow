@@ -179,7 +179,7 @@ private:
 
     // M7 GIF 动效配置
     bool gifEnabled_ = false;
-    QString gifSource_ = QStringLiteral("qrc:/qml/dog.gif");
+    QString gifSource_ = QStringLiteral("qrc:/qml/gifs/dog.gif");
     int gifMapMode_ = 0;           // 0=线性 1=分段
     int gifCpmMin_ = 10;
     int gifCpmMax_ = 300;

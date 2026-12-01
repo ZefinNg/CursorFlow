@@ -24,7 +24,9 @@
         <file>components/AchievementDialog.qml</file>
         <file>pages/AchievementsPage.qml</file>
         <file>icons/achievements.svg</file>
-        <file alias="dog.gif">../assets/image/dog.gif</file>
+        <file alias="gifs/dog.gif">../assets/image/gif/dog.gif</file>
+        <file alias="gifs/chop.gif">../assets/image/gif/chop.gif</file>
+        <file alias="gifs/woodenFish.gif">../assets/image/gif/woodenFish.gif</file>
         <file>FloatingOverlay.qml</file>
     </qresource>
 </RCC>

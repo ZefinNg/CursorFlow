@@ -347,6 +347,38 @@ Item {
 
                     Item {
                         width: parent.width
+                        height: Math.max(gifPickLabel.implicitHeight, gifPickCombo.implicitHeight)
+
+                        Label {
+                            id: gifPickLabel
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("GIF 形象")
+                            color: theme.text
+                            font.pixelSize: 13
+                            opacity: settings.gifEnabled ? 1.0 : 0.5
+                        }
+                        ComboBox {
+                            id: gifPickCombo
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 140
+                            enabled: settings.gifEnabled
+
+                            // 内置 GIF（qml.qrc 中 alias gifs/*），顺序与下面的显示名一一对应
+                            property var gifValues: [
+                                "qrc:/qml/gifs/dog.gif",
+                                "qrc:/qml/gifs/chop.gif",
+                                "qrc:/qml/gifs/woodenFish.gif"
+                            ]
+                            model: [qsTr("小狗"), qsTr("砍柴"), qsTr("木鱼")]
+                            currentIndex: gifValues.indexOf(settings.gifSource)
+                            onActivated: settings.gifSource = gifValues[currentIndex]
+                        }
+                    }
+
+                    Item {
+                        width: parent.width
                         height: Math.max(mapModeLabel.implicitHeight, mapModeCombo.implicitHeight)
 
                         Label {

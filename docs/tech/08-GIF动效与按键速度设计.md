@@ -151,7 +151,7 @@ import CursorFlow.GifPlayer 1.0
 
 GifPlayer {
     id: gif
-    source: "qrc:/assets/image/dog.gif"
+    source: "qrc:/qml/gifs/dog.gif"
     speed: gifSpeedController.currentMultiplier   // 来自速度映射层
     playing: true
 
@@ -392,7 +392,7 @@ if (nowIdle) {
 | 键 | 类型 | 默认值 | 对应 PRD 3.10.4 |
 |----|------|--------|----------------|
 | `gif/enabled` | bool | false | 总开关 |
-| `gif/source` | string | `qrc:/qml/dog.gif` | GIF 文件路径 |
+| `gif/source` | string | `qrc:/qml/gifs/dog.gif` | GIF 资源路径（内置：`gifs/dog.gif`、`gifs/chop.gif`、`gifs/woodenFish.gif`；源文件位于 `assets/image/gif/`） |
 | `gif/mapMode` | int | 0 | 0=线性 / 1=分段 |
 | `gif/cpmMin` | int | 10 | CPM 下限（空闲阈值） |
 | `gif/cpmMax` | int | 300 | CPM 上限（封顶值） |

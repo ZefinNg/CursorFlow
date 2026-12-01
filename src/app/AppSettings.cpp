@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 #include <QSettings>
 
 #include "version.h"
@@ -10,6 +11,18 @@
 #include <cmath>
 
 namespace {
+
+// M7 内置 GIF（qrc 前缀 /qml，别名 gifs/*）
+const QString kDefaultGifSource = QStringLiteral("qrc:/qml/gifs/dog.gif");
+
+// "qrc:/qml/gifs/dog.gif" → ":/qml/gifs/dog.gif"
+// QFile/QFileInfo 只认冒号前缀的资源路径，不认 qrc: 协议形式
+QString toResourcePath(const QString& path)
+{
+    return path.startsWith(QLatin1String("qrc:"))
+               ? QLatin1Char(':') + path.mid(4)
+               : path;
+}
 
 const QLatin1String kAutostart("general/autostart");
 const QLatin1String kLanguage("general/language");
@@ -93,7 +106,12 @@ AppSettings::AppSettings(DataManager* dataManager, QObject* parent)
 
     // M7 GIF 动效配置初始化（08 号文档 §5.1 默认值）
     gifEnabled_ = settings.value(kGifEnabled, false).toBool();
-    gifSource_ = settings.value(kGifSource, QStringLiteral("qrc:/qml/dog.gif")).toString();
+    gifSource_ = settings.value(kGifSource, kDefaultGifSource).toString();
+    // 资源目录调整（dog.gif 迁到 gif/ 子目录）后，旧版本存下来的路径会失效，
+    // 这里回落到默认 GIF，避免升级后动图区空着
+    if (!QFileInfo::exists(toResourcePath(gifSource_))) {
+        gifSource_ = kDefaultGifSource;
+    }
     gifMapMode_ = settings.value(kGifMapMode, 0).toInt();
     gifCpmMin_ = settings.value(kGifCpmMin, 10).toInt();
     gifCpmMax_ = settings.value(kGifCpmMax, 300).toInt();
