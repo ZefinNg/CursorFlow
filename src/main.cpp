@@ -6,6 +6,7 @@
 #include "app/HistoryController.h"
 #include "app/Logger.h"
 #include "app/PrivacyGate.h"
+#include "app/SessionController.h"
 #include "app/StatsController.h"
 #include "app/Theme.h"
 #include "capture/InputCaptureWorker.h"
@@ -128,6 +129,8 @@ int main(int argc, char* argv[])
     Theme appTheme(&appSettings);
     HistoryController historyController(&database, &dataManager);
     ExporterController exporterController(&database);
+    // 统计类别与会话（09 号文档）：切换类别即切换后续增量归属
+    SessionController sessionController(&database, &dataManager);
 
     // ---- 采集层：专用线程 + 3s 增量队列信号（02 号文档 §2）----
     QThread captureThread;
@@ -235,6 +238,7 @@ int main(int argc, char* argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("theme"), &appTheme);
     engine.rootContext()->setContextProperty(QStringLiteral("history"), &historyController);
     engine.rootContext()->setContextProperty(QStringLiteral("exporter"), &exporterController);
+    engine.rootContext()->setContextProperty(QStringLiteral("sessions"), &sessionController);
     // 趣味数据（M5 7.1/7.3，07 号文档）：类比引擎（M6 增补：类比库入数据库）与成就系统
     FunFactsController funFactsController(&appSettings, &dataManager, &database);
     AchievementController achievementController(&dataManager, &database);

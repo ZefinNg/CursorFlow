@@ -23,10 +23,10 @@ Item {
         height: parent.height - 56
         spacing: 14
 
-        // 标题 + 暂停标签
+        // 标题 + 类别选择 + 暂停标签
         Item {
             width: parent.width
-            height: 26
+            height: 30
 
             Label {
                 text: qsTr("今日概览")
@@ -36,36 +36,103 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
-            // 采集暂停标签（04 号文档 §6）
-            Rectangle {
-                visible: stats.capturePaused
-                anchors.verticalCenter: parent.verticalCenter
+            Row {
                 anchors.right: parent.right
-                width: badgeRow.implicitWidth + 20
-                height: 26
-                radius: 13
-                color: theme.surface
-                border.color: theme.border
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
 
-                Row {
-                    id: badgeRow
-                    anchors.centerIn: parent
-                    spacing: 6
-                    Rectangle {
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: "#F0B429"
-                        anchors.verticalCenter: parent.verticalCenter
+                // 统计类别选择（09 号文档 §4.1）：切换即变更后续数据归属
+                ComboBox {
+                    id: categoryBox
+                    width: 150
+                    height: 28
+                    font.pixelSize: 11
+                    model: sessions.categories
+                    textRole: "name"
+
+                    function syncIndex() {
+                        const list = sessions.categories
+                        for (let i = 0; i < list.length; ++i) {
+                            if (list[i].id === sessions.activeCategoryId) {
+                                currentIndex = i
+                                return
+                            }
+                        }
+                        currentIndex = -1
                     }
+
+                    Component.onCompleted: syncIndex()
+                    onActivated: {
+                        const list = sessions.categories
+                        if (index >= 0 && index < list.length) {
+                            sessions.switchCategory(list[index].id)
+                        }
+                    }
+                }
+
+                // 新建类别（弹 CategoryDialog）
+                Rectangle {
+                    width: 28
+                    height: 28
+                    radius: 8
+                    color: addBtn.containsMouse ? theme.border : "transparent"
+                    border.color: theme.border
+
                     Label {
-                        text: qsTr("已暂停")
-                        color: theme.textDim
-                        font.pixelSize: 12
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.centerIn: parent
+                        text: "+"
+                        color: theme.text
+                        font.pixelSize: 15
+                    }
+                    MouseArea {
+                        id: addBtn
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: categoryDialog.openForCreate()
+                    }
+                }
+
+                // 采集暂停标签（04 号文档 §6）
+                Rectangle {
+                    visible: stats.capturePaused
+                    width: badgeRow.implicitWidth + 20
+                    height: 26
+                    radius: 13
+                    color: theme.surface
+                    border.color: theme.border
+
+                    Row {
+                        id: badgeRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Rectangle {
+                            width: 8
+                            height: 8
+                            radius: 4
+                            color: "#F0B429"
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Label {
+                            text: qsTr("已暂停")
+                            color: theme.textDim
+                            font.pixelSize: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
                     }
                 }
             }
+        }
+
+        Connections {
+            target: sessions
+            // 延后一拍：等待 ComboBox 的 model 绑定先完成重建
+            function onActiveChanged() { Qt.callLater(categoryBox.syncIndex) }
+            function onCategoriesChanged() { Qt.callLater(categoryBox.syncIndex) }
+        }
+
+        CategoryDialog {
+            id: categoryDialog
         }
 
         // 每日简报条（M5 7.2，PRD 3.8.4，07 号文档 §4）：当日工作强度文案，
@@ -294,7 +361,7 @@ Item {
         Rectangle {
             width: parent.width
             height: root.expanded
-                    ? content.height - 26 - 14
+                    ? content.height - 30 - 14
                       - (errorBanner.visible ? errorBanner.height + 14 : 0)
                     : 120
             radius: 12

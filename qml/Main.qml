@@ -67,7 +67,7 @@ ApplicationWindow {
     property bool privacyDeclined: false
 
     function openPage(index) {
-        const comps = [dashboardComp, historyComp, achievementsComp, settingsComp]
+        const comps = [dashboardComp, historyComp, achievementsComp, manageComp, settingsComp]
         if (stack.currentItem && stack.currentItem.pageIndex === index) {
             return
         }
@@ -195,6 +195,10 @@ ApplicationWindow {
     Component {
         id: achievementsComp
         AchievementsPage {}
+    }
+    Component {
+        id: manageComp
+        ManagePage {}
     }
     Component {
         id: settingsComp

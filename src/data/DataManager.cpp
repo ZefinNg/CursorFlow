@@ -17,6 +17,13 @@ bool DataManager::start(const QString& filePath)
         return false;
     }
 
+    // 恢复/补开活跃会话（09 号文档 §3.2：内存缓存只维护一个活跃会话）
+    activeSessionId_ = db_->ensureDefaultSession();
+    if (activeSessionId_ <= 0) {
+        qWarning() << "DataManager: no active session available";
+        return false;
+    }
+
     resetCache(QDate::currentDate());
     loadFromDatabase();
 
@@ -38,6 +45,21 @@ void DataManager::stop()
 void DataManager::flush()
 {
     saveSnapshot();
+}
+
+// 切换归属（09 号文档 Q4）：调用方须先 flush 旧会话；这里只做"切缓存 + 读回新会话当日数据"。
+// 不在本函数内再次落盘：切换时 Database 已把该类别当日行归并到新会话，
+// 若再用旧缓存覆盖写旧会话，会造成"全部"口径重复计数。
+void DataManager::setActiveSession(int sessionId)
+{
+    if (sessionId <= 0 || sessionId == activeSessionId_) {
+        return;
+    }
+
+    activeSessionId_ = sessionId;
+    resetCache(QDate::currentDate());
+    loadFromDatabase();
+    emit todayChanged();
 }
 
 void DataManager::applyDelta(const InputDelta& delta)
@@ -120,6 +142,14 @@ bool DataManager::saveSnapshot()
 
     DailyStats daily = cache_;
     daily.activeMinutes = activeSeconds_ / 60;
+    // 缓存所属会话优先（切换瞬间可能尚未更新 activeSessionId_）
+    daily.sessionId = cache_.sessionId > 0 ? cache_.sessionId : activeSessionId_;
+
+    // 切换类别/退出时可能没有任何增量：不写空行，避免为每个类别留下全零记录
+    if (daily.mouseDistanceM <= 0.0 && daily.keyPressCount == 0 && daily.leftClickCount == 0
+        && daily.rightClickCount == 0 && daily.scrollSteps == 0 && activeSeconds_ == 0) {
+        return true;
+    }
 
     // 写入失败重试 3 次，仍失败则保留内存缓存等待下次触发（01 号文档 §6）
     for (int attempt = 0; attempt < 3; ++attempt) {
@@ -131,6 +161,7 @@ bool DataManager::saveSnapshot()
                 }
                 HourlyStats record;
                 record.hour = hour;
+                record.sessionId = daily.sessionId;
                 record.mouseDistanceM = hours_[hour].distanceM;
                 record.keyPressCount = hours_[hour].keyPresses;
                 ok = db_->upsertHourly(date, record);
@@ -150,24 +181,26 @@ void DataManager::resetCache(const QDate& date)
 {
     cache_ = DailyStats();
     cache_.date = date;
+    cache_.sessionId = activeSessionId_;
     activeSeconds_ = 0;
     for (HourBucket& bucket : hours_) {
         bucket = HourBucket();
     }
 }
 
-// 以数据库当日行为初值恢复缓存，保证覆盖写语义下重启不丢已有数据。
+// 以数据库当日（当前活跃会话）行为初值恢复缓存，保证覆盖写语义下重启不丢已有数据。
 void DataManager::loadFromDatabase()
 {
     const QDate today = cache_.date;
 
-    const auto daily = db_->queryDaily(today, today);
+    const auto daily = db_->queryDaily(today, today, activeSessionId_);
     if (!daily.isEmpty()) {
         cache_ = daily.first();
+        cache_.sessionId = activeSessionId_;
     }
     activeSeconds_ = cache_.activeMinutes * 60; // 秒级精度不落库，按分钟近似恢复
 
-    const auto hourly = db_->queryHourly(today);
+    const auto hourly = db_->queryHourly(today, activeSessionId_);
     for (const HourlyStats& record : hourly) {
         hours_[record.hour].distanceM = record.mouseDistanceM;
         hours_[record.hour].keyPresses = record.keyPressCount;

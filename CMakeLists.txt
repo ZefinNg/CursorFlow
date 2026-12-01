@@ -50,6 +50,8 @@ add_library(cursorflow_core STATIC
     src/app/AppSettings.cpp
     src/app/HistoryController.h
     src/app/HistoryController.cpp
+    src/app/SessionController.h
+    src/app/SessionController.cpp
     src/app/Logger.h
     src/app/Logger.cpp
     src/app/Theme.h
@@ -156,6 +158,10 @@ add_test(NAME tst_logger COMMAND tst_logger)
 add_executable(tst_historycontroller tests/tst_HistoryController.cpp)
 target_link_libraries(tst_historycontroller PRIVATE cursorflow_core Qt5::Test)
 add_test(NAME tst_historycontroller COMMAND tst_historycontroller)
+
+add_executable(tst_sessioncontroller tests/tst_SessionController.cpp)
+target_link_libraries(tst_sessioncontroller PRIVATE cursorflow_core Qt5::Test)
+add_test(NAME tst_sessioncontroller COMMAND tst_sessioncontroller)
 
 add_executable(tst_exporter tests/tst_Exporter.cpp)
 target_link_libraries(tst_exporter PRIVATE cursorflow_core Qt5::Test)

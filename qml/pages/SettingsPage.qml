@@ -10,7 +10,7 @@ import "../components"
 Item {
     id: root
 
-    property int pageIndex: 3
+    property int pageIndex: 4
 
     Flickable {
         anchors.fill: parent

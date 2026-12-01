@@ -29,6 +29,10 @@ public:
     // 立即落盘（手动触发）。
     void flush();
 
+    // 当前活跃会话（09 号文档 §3.2）：增量只归属一个会话，切换前先落盘。
+    int activeSessionId() const { return activeSessionId_; }
+    void setActiveSession(int sessionId);
+
     // 采集线程经排队信号提交的 3 秒增量（02 号文档 §2）。
     void applyDelta(const InputDelta& delta);
 
@@ -63,6 +67,7 @@ private:
     DailyStats cache_;
     HourBucket hours_[24];
     int activeSeconds_ = 0;
+    int activeSessionId_ = 0;
     int saveIntervalMs_ = 3600 * 1000;
     int retentionDays_ = 365;
 };

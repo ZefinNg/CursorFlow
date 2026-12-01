@@ -12,11 +12,27 @@ Item {
     property int pageIndex: 1
     property int days: 7
     property var series: []
+    // 类别筛选（09 号文档 §4.2）：-1 = 全部类别聚合
+    property int categoryId: -1
+    property var categoryOptions: [{ id: -1, name: qsTr("全部类别") }].concat(sessions.categories)
     // 今日分布放大态（任务 6.5）：放大后趋势图收起，柱状图填满剩余区域
     property bool expanded: false
 
     function reload() {
-        series = history.dailySeries(root.days)
+        series = history.dailySeriesForCategory(root.days, root.categoryId)
+    }
+
+    // 类别列表变化后按 id 还原下拉选中项
+    function syncCategoryIndex() {
+        const list = root.categoryOptions
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i].id === root.categoryId) {
+                categoryBox.currentIndex = i
+                return
+            }
+        }
+        root.categoryId = -1
+        categoryBox.currentIndex = 0
     }
 
     Component.onCompleted: reload()
@@ -25,6 +41,10 @@ Item {
     Connections {
         target: history
         function onDataChanged() { if (root.visible) root.reload() }
+    }
+    Connections {
+        target: sessions
+        function onCategoriesChanged() { Qt.callLater(root.syncCategoryIndex) }
     }
     onVisibleChanged: if (visible) root.reload()
 
@@ -50,50 +70,74 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
-            TabBar {
-                id: rangeBar
-
+            Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                background: Rectangle { color: "transparent" }
+                spacing: 12
 
-                onCurrentIndexChanged: {
-                    root.days = currentIndex === 0 ? 7 : 30
-                    root.reload()
-                }
+                // 统计类别筛选（09 号文档 §4.2）
+                ComboBox {
+                    id: categoryBox
+                    width: 130
+                    height: 30
+                    font.pixelSize: 11
+                    model: root.categoryOptions
+                    textRole: "name"
+                    currentIndex: 0
 
-                TabButton {
-                    width: implicitWidth + 24
-                    text: qsTr("近 7 天")
-
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.checked ? theme.surface : "transparent"
-                        border.color: parent.checked ? theme.border : "transparent"
-                    }
-                    contentItem: Text {
-                        text: parent.text
-                        font.pixelSize: 12
-                        color: parent.checked ? theme.text : theme.textDim
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                    onActivated: {
+                        const list = root.categoryOptions
+                        if (index >= 0 && index < list.length) {
+                            root.categoryId = list[index].id
+                            root.reload()
+                        }
                     }
                 }
-                TabButton {
-                    width: implicitWidth + 24
-                    text: qsTr("近 30 天")
 
-                    background: Rectangle {
-                        radius: 8
-                        color: parent.checked ? theme.surface : "transparent"
-                        border.color: parent.checked ? theme.border : "transparent"
+                TabBar {
+                    id: rangeBar
+
+                    background: Rectangle { color: "transparent" }
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    onCurrentIndexChanged: {
+                        root.days = currentIndex === 0 ? 7 : 30
+                        root.reload()
                     }
-                    contentItem: Text {
-                        text: parent.text
-                        font.pixelSize: 12
-                        color: parent.checked ? theme.text : theme.textDim
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+
+                    TabButton {
+                        width: implicitWidth + 24
+                        text: qsTr("近 7 天")
+
+                        background: Rectangle {
+                            radius: 8
+                            color: parent.checked ? theme.surface : "transparent"
+                            border.color: parent.checked ? theme.border : "transparent"
+                        }
+                        contentItem: Text {
+                            text: parent.text
+                            font.pixelSize: 12
+                            color: parent.checked ? theme.text : theme.textDim
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                    TabButton {
+                        width: implicitWidth + 24
+                        text: qsTr("近 30 天")
+
+                        background: Rectangle {
+                            radius: 8
+                            color: parent.checked ? theme.surface : "transparent"
+                            border.color: parent.checked ? theme.border : "transparent"
+                        }
+                        contentItem: Text {
+                            text: parent.text
+                            font.pixelSize: 12
+                            color: parent.checked ? theme.text : theme.textDim
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
                     }
                 }
             }

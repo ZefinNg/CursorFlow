@@ -22,8 +22,11 @@
         <file>components/CloseAskDialog.qml</file>
         <file alias="analogy.json">../assets/analogy.json</file>
         <file>components/AchievementDialog.qml</file>
+        <file>components/CategoryDialog.qml</file>
         <file>pages/AchievementsPage.qml</file>
+        <file>pages/ManagePage.qml</file>
         <file>icons/achievements.svg</file>
+        <file>icons/manage.svg</file>
         <file alias="gifs/dog.gif">../assets/image/gif/dog.gif</file>
         <file alias="gifs/chop.gif">../assets/image/gif/chop.gif</file>
         <file alias="gifs/woodenFish.gif">../assets/image/gif/woodenFish.gif</file>
