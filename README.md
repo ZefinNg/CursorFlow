@@ -14,6 +14,22 @@
 - **i18n**：简体中文 / English，深浅色主题，字体缩放，动效开关
 - **跨平台采集**：Windows 低级钩子 / macOS CGEventTap（含辅助功能权限引导）/ Linux XInput2（Wayland 明确降级提示）
 
+## 效果图
+
+![](assets/image/readme/Home1.jpg)
+
+![](assets/image/readme/Home2.jpg)
+
+![](assets/image/readme/History1.jpg)
+
+![](assets/image/readme/History2.jpg)
+
+![](assets/image/readme/Achievement.jpg)
+
+![](assets/image/readme/Setting1.jpg)
+
+![](assets/image/readme/Setting2.jpg)
+
 ## 下载安装
 
 见 [docs/用户手册.md](docs/用户手册.md)（含隐私说明与常见问题）。
