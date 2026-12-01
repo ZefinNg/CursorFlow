@@ -9,14 +9,14 @@
       2. Build target CursorFlow
       3. cmake --install into <BuildDir>/installer-stage
          (the CMake install rule runs windeployqt and trims unused plugins)
-      4. Compile packaging/win/CursorFlow.iss with ISCC
+      4. Compile packaging/win/package/CursorFlow.iss with ISCC
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File packaging\win\build-installer.ps1
+    powershell -ExecutionPolicy Bypass -File packaging\win\package\build-installer.ps1
 
 .EXAMPLE
     # Reuse an already compiled build tree, skip the build step
-    powershell -ExecutionPolicy Bypass -File packaging\win\build-installer.ps1 -SkipBuild
+    powershell -ExecutionPolicy Bypass -File packaging\win\package\build-installer.ps1 -SkipBuild
 #>
 [CmdletBinding()]
 param(
