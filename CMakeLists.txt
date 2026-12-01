@@ -182,7 +182,9 @@ if(WIN32)
     # - 按需剪裁（05 号文档 §4 包体控制）：
     # - 应用未用 VirtualKeyboard / bearer / qmltooling（调试插件）
     # - 保留 Qt5Network.dll / Qt5RemoteObjects.dll —— 由 windeployqt 基于实际依赖决定
-    # - SQLite 之外的 SQL 驱动、图片编解码器仅保留 svg/ico/jpeg
+    # - SQLite 之外的 SQL 驱动、图片编解码器仅保留 svg/ico/jpeg/gif
+    #   注意：gif 不能裁剪 —— M7 动效图由 QMovie 解码，依赖 imageformats/qgif.dll，
+    #   缺失时 QImageReader::canRead() 返回 false，GifPlayer 直接降级为占位图。
     install(CODE "
         get_filename_component(QtBinDir \"\${Qt5_DIR}/../../../bin\" ABSOLUTE)
         find_program(WINDEPLOYQT_EXE windeployqt HINTS \"\${QtBinDir}\" REQUIRED)
@@ -208,7 +210,7 @@ if(WIN32)
         endforeach()
         file(GLOB _imgPlugins \"\${CMAKE_INSTALL_PREFIX}/imageformats/*.dll\")
         foreach(_img \${_imgPlugins})
-            if(NOT _img MATCHES \"qsvg|qico|qjpeg\")
+            if(NOT _img MATCHES \"qsvg|qico|qjpeg|qgif\")
                 file(REMOVE \"\${_img}\")
             endif()
         endforeach()
